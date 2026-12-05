@@ -726,27 +726,28 @@ fn list(context: &Context) {
     let _res = stdout.flush();
 }
 
+fn kdl_escape(value: &str) -> String {
+    value.replace('\\', "\\\\").replace('"', "\\\"")
+}
+
 fn list_kdl(context: &Context) {
     let mut output = String::new();
 
     for head in context.output_heads.values() {
-        let serial_number = head
-            .serial_number
-            .replace("\\", "\\\\")
-            .replace("\"", "\\\"");
+        let serial_number = kdl_escape(&head.serial_number);
 
         #[allow(clippy::ignored_unit_patterns)]
         let _res = fomat_macros::witeln!(
             &mut output,
-            "output \"" (head.name) "\" enabled=#" (head.enabled) " {\n"
+            "output \"" (kdl_escape(&head.name)) "\" enabled=#" (head.enabled) " {\n"
             "  description"
-            if !head.make.is_empty() { " make=\"" (head.make) "\"" }
-            " model=\"" (head.model) "\"\n"
+            if !head.make.is_empty() { " make=\"" (kdl_escape(&head.make)) "\"" }
+            " model=\"" (kdl_escape(&head.model)) "\"\n"
             "  physical " (head.physical_width) " " (head.physical_height) "\n"
             "  position " (head.position_x) " " (head.position_y) "\n"
             "  scale " (format!("{:.2}", head.scale)) "\n"
             if let Some(mirroring) = head.mirroring.as_ref() {
-                "  mirroring \"" (mirroring) "\"\n"
+                "  mirroring \"" (kdl_escape(mirroring)) "\"\n"
             }
             if let Some(wl_transform) = head.transform {
                 if let Ok(transform) = Transform::try_from(wl_transform) {
