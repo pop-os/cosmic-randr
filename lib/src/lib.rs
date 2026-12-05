@@ -58,6 +58,8 @@ pub enum Error {
     WaylandConnection(#[from] wayland_client::ConnectError),
     #[error("wayland object ID invalid")]
     WaylandInvalidId(#[from] wayland_client::backend::InvalidId),
+    #[error("the compositor doesn't support version 2 or later of wlr-output-management")]
+    Unsupported,
 }
 
 pub async fn async_dispatch<Data>(

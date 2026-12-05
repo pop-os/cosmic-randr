@@ -272,22 +272,26 @@ pub enum Error {
     Spawn(#[source] std::io::Error),
     #[error("`cosmic-randr` output not UTF-8")]
     Utf(#[from] std::str::Utf8Error),
+    #[error("`cosmic-randr` failed: {0}")]
+    Status(std::process::ExitStatus),
 }
 
 #[allow(clippy::too_many_lines)]
 pub async fn list() -> Result<List, Error> {
     // Get a list of outputs from `cosmic-randr` in KDL format.
-    let stdout = std::process::Command::new("cosmic-randr")
+    let output = std::process::Command::new("cosmic-randr")
         .args(["list", "--kdl"])
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::null())
         .output()
-        .map_err(Error::Spawn)?
-        .stdout;
+        .map_err(Error::Spawn)?;
+    if !output.status.success() {
+        return Err(Error::Status(output.status));
+    }
 
     // Parse the output as a KDL document.
-    let document = std::str::from_utf8(&stdout)
+    let document = std::str::from_utf8(&output.stdout)
         .map_err(Error::Utf)?
         .parse::<KdlDocument>()
         .map_err(Error::Kdl)?;
