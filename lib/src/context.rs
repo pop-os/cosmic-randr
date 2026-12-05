@@ -400,6 +400,9 @@ impl Context {
         };
 
         event_queue.roundtrip(&mut context)?;
+        if context.output_manager.is_none() {
+            return Err(Error::Unsupported);
+        }
         // second roundtrip for extension protocol
         if context.cosmic_output_manager.is_some() {
             event_queue.roundtrip(&mut context)?;
